@@ -1,0 +1,19 @@
+name: BetterMOTDS
+version: 1.0.0
+main: pt.henrique.bettermotds.BetterMOTDS
+api-version: '1.21'
+author: Henrique Updater
+description: A professional MOTD and Server List customization plugin.
+softdepend: [MaintenancePlugin]
+commands:
+  motd:
+    description: Main command for BetterMOTDS.
+    aliases: [bmotd]
+    permission: motd.admin
+permissions:
+  motd.admin:
+    description: Allows reloading the configuration and checking the status.
+    default: op
+  motd.maintenance.bypass:
+    description: Allows joining the server during maintenance.
+    default: op

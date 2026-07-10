@@ -1,0 +1,92 @@
+# BetterMOTDS Configuration
+
+# Language file to use for plugin messages.
+# Available languages are pt_PT (default) and en_US.
+language: pt_PT
+
+normal:
+  # Default icon for normal mode (used if MOTD entry has no icon)
+  # Path is relative to plugins/BetterMOTDS/
+  default-icon: "icons/server-icon.png"
+
+  motd:
+    # Rotation mode: random, sequential, per-day
+    rotation-mode: random
+
+  # MOTD entries. Each entry always has two explicit lines.
+  # If line2 is empty, a blank second line will still be sent.
+  # Optional: set 'icon' per entry to override the default-icon.
+  motds:
+    - line1: "<gradient:#1E90FF:#00BFFF>My Awesome Server</gradient> &8| &7Paper 1.21.1"
+      line2: "&aCome join us! &7({online}/{max})"
+      # icon: "icons/pvp.png"  # Optional: per-MOTD icon
+    - line1: "&bWelcome to the server!"
+      line2: "&7Type &f/discord &7for news"
+      # icon: "icons/welcome.png"  # Optional: per-MOTD icon
+
+  player-count:
+    online:
+      mode: real # real, static, random, offset
+      value: 0 # Used for static and offset
+      min: 10 # Used for random
+      max: 50 # Used for random
+    max:
+      mode: static # real, static, random, offset
+      value: 100
+      min: 100
+      max: 200
+
+  hover:
+    enabled: true
+    lines:
+      - "&b&lMy Awesome Server"
+      - ""
+      - "&7» &fWebsite: &a&nwww.example.com"
+      - "&7» &fDiscord: &9&ndiscord.gg/example"
+
+  # Legacy icon configuration (still supported as fallback)
+  icon:
+    files:
+      - "server-icon.png"
+
+maintenance:
+  enabled: false
+  reason: ""
+
+  # Default icon for maintenance mode
+  default-icon: "icons/maintenance-icon.png"
+
+  motd:
+    rotation-mode: random
+
+  # MOTD entries for maintenance mode with optional per-MOTD icons
+  motds:
+    - line1: "&cMaintenance Mode"
+      line2: "&7We'll be back soon! &f{reason}"
+      # icon: "icons/maintenance-alt.png"  # Optional: per-MOTD icon
+
+  player-count:
+    online:
+      mode: static
+      value: -1
+    max:
+      mode: static
+      value: -1
+
+  hover:
+    enabled: true
+    lines:
+      - "&c&lMaintenance Mode"
+      - ""
+      - "&7Reason: {reason}"
+      - "&eCheck back later!"
+
+  # Legacy icon configuration (still supported as fallback)
+  icon:
+    files:
+      - "maintenance-icon.png"
+
+  join-block:
+    enabled: true
+    kick-message-key: "maintenance.kick_message"
+    default-reason: ""
