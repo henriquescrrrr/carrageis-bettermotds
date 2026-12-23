@@ -4,6 +4,8 @@ import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import pt.henrique.bettermotds.BetterMOTDS;
 import pt.henrique.bettermotds.ping.CountRule;
+import pt.henrique.bettermotds.ping.VersionAdvice;
+import pt.henrique.bettermotds.ping.ClientProtocolResolver;
 import pt.henrique.bettermotds.ping.IconCache;
 import pt.henrique.bettermotds.ping.MotdEntry;
 import pt.henrique.bettermotds.ping.MotdLoader;
@@ -26,6 +28,7 @@ import java.util.regex.Pattern;
 public class PingListener implements Listener {
 
     private final BetterMOTDS plugin;
+    private final ClientProtocolResolver clientProtocols;
 
     private final MotdRotation motdRotation = new MotdRotation();
     private final MotdLoader motdLoader = new MotdLoader();
@@ -50,7 +53,7 @@ public class PingListener implements Listener {
 
     private record Section(List<MotdEntry> motds, List<String> hoverLines) { }
 
-    private record Snapshot(FileConfiguration source, Section normal, Section maintenance) {
+    private record Snapshot(FileConfiguration source, Section normal, Section maintenance, VersionAdvice versionAdvice) {
         Section forName(String name) {
             return "maintenance".equals(name) ? maintenance : normal;
         }
@@ -58,6 +61,8 @@ public class PingListener implements Listener {
 
     public PingListener(BetterMOTDS plugin) {
         this.plugin = plugin;
+        this.clientProtocols = new ClientProtocolResolver(plugin.getLogger(),
+                Bukkit.getPluginManager().isPluginEnabled("ViaVersion"));
     }
 
     /**
@@ -70,7 +75,11 @@ public class PingListener implements Listener {
         if (current != null && current.source() == config) {
             return current;
         }
-        Snapshot rebuilt = new Snapshot(config, buildSection(config, "normal"), buildSection(config, "maintenance"));
+        Snapshot rebuilt = new Snapshot(config, buildSection(config, "normal"), buildSection(config, "maintenance"),
+                new VersionAdvice(config.getBoolean("version-advice.enabled", false),
+                        config.getInt("version-advice.min-protocol", 767),
+                        config.getInt("version-advice.max-protocol", 777),
+                        config.getString("version-advice.message", "Versão não recomendada. Joga na 26.4")));
         this.snapshot = rebuilt;
         return rebuilt;
     }
@@ -90,7 +99,10 @@ public class PingListener implements Listener {
 
         FileConfiguration config = plugin.getConfigManager().getConfig();
         String section = maintenance ? "maintenance" : "normal";
-        Section parsed = snapshot(config).forName(section);
+        Snapshot current = snapshot(config);
+        Section parsed = current.forName(section);
+        boolean showAdvice = !maintenance
+                && current.versionAdvice().appliesTo(clientProtocols.resolve(event.getClient()));
 
         // Player counts (resolve first so placeholders are consistent)
         int fakeOnline = resolveCountRule(config.getConfigurationSection(section + ".player-count.online"), true);
@@ -123,6 +135,7 @@ public class PingListener implements Listener {
             String line1 = applyPlaceholders(pickedMotd.line1(), placeholders);
             String line2 = applyPlaceholders(pickedMotd.line2(), placeholders);
             if (line2 == null || line2.isEmpty()) line2 = "";
+            if (showAdvice) line2 = "&f" + current.versionAdvice().message();
 
             // Always two lines
             event.motd(Formatting.format(line1 + "\n" + line2));
@@ -132,6 +145,7 @@ public class PingListener implements Listener {
             if (!legacy.isEmpty()) {
                 String l1 = applyPlaceholders(legacy.get(0), placeholders);
                 String l2 = legacy.size() > 1 ? applyPlaceholders(legacy.get(1), placeholders) : "";
+                if (showAdvice) l2 = "&f" + current.versionAdvice().message();
                 event.motd(Formatting.format(l1 + "\n" + l2));
             }
         }

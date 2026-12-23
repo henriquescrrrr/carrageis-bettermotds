@@ -1,10 +1,10 @@
 name: BetterMOTDS
-version: "2.1.0"
+version: "2.2.0"
 main: pt.henrique.bettermotds.BetterMOTDS
-api-version: "26.3"
+api-version: "26.4"
 author: Henrique Updater
 description: A professional MOTD and Server List customization plugin.
-softdepend: [MaintenancePlugin]
+softdepend: [MaintenancePlugin, ViaVersion]
 commands:
   motd:
     description: Main command for BetterMOTDS.

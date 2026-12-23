@@ -1,6 +1,6 @@
 # BetterMOTDS
 
-A professional MOTD and Server List customization plugin for Paper/Purpur 1.21.11.
+A professional MOTD and Server List customization plugin for Paper/Purpur 26.4 and 26.4.1 (Java 25).
 
 ## Features
 

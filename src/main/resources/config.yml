@@ -90,3 +90,9 @@ maintenance:
     enabled: true
     kick-message-key: "maintenance.kick_message"
     default-reason: ""
+
+version-advice:
+  enabled: false
+  min-protocol: 767
+  max-protocol: 777
+  message: "Versão não recomendada. Joga na 26.4"
